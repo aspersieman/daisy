@@ -26,16 +26,9 @@ Thumbs.db
 # Dependency directories
 vendor/
 
-# Air config and artifacts
-.air/
-
 # Go test/cache files
 *.test
 *.prof
-
-# Module cache
-go.sum
-!backend/go.sum
 
 *.db
 .env
