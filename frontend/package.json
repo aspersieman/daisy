@@ -1,11 +1,12 @@
 {
-  "name": "daisy",
+  "name": "daisy-frontend",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
     "generate": "nuxt generate",
-    "typecheck": "nuxt typecheck"
+    "typecheck": "nuxt typecheck",
+    "postinstall": "nuxt prepare"
   },
   "dependencies": {
     "nuxt": "4.2.1",

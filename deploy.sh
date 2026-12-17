@@ -31,8 +31,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 if [[ -z "${SKIP_BUILD:-}" ]]; then
   command -v go >/dev/null || { echo "Go is required." >&2; exit 1; }
-  command -v npm >/dev/null || { echo "npm is required." >&2; exit 1; }
-  (cd frontend && npm ci && npm run generate)
+  command -v pnpm >/dev/null || { echo "pnpm is required." >&2; exit 1; }
+  pnpm install --frozen-lockfile
+  pnpm build:frontend
   (cd backend && CGO_ENABLED=0 GOOS=linux GOARCH="$GOARCH" go build -trimpath -ldflags="-s -w" -o daisy .)
 fi
 [[ -f backend/daisy ]] || { echo "backend/daisy is missing; build it or unset SKIP_BUILD." >&2; exit 1; }

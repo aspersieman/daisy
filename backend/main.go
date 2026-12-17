@@ -19,6 +19,7 @@ import (
 func main() {
 	app := pocketbase.New()
 	migratecmd.MustRegister(app, app.RootCmd, migratecmd.Config{})
+	registerDevCommands(app)
 	app.OnRecordValidate("entries").BindFunc(func(e *core.RecordEvent) error {
 		if _, err := time.Parse("2006-01-02", e.Record.GetString("day")); err != nil {
 			return fmt.Errorf("day must be a valid calendar date")

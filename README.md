@@ -11,28 +11,40 @@ Daisy is a private daily wellness journal built with PocketBase and Nuxt/Vue. It
 
 ## Local development
 
-Requirements: Go 1.24+, Node 20+, and npm.
+Requirements: Go 1.24+, Node 22.12+ and pnpm 10.18.2. Enable pnpm with
+Corepack (`corepack enable`), or install that pnpm version separately.
 
 ```sh
-cd frontend
-npm ci
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-In another terminal:
+This starts PocketBase at `http://127.0.0.1:8090` and Nuxt at
+`http://localhost:3000`; stop both with Ctrl+C. PocketBase applies migrations
+on startup. Create an account in its admin UI at `http://127.0.0.1:8090/_/`,
+or seed a local demo account:
 
 ```sh
-cd backend
-go run -tags dev . serve --http=127.0.0.1:8090
+pnpm seed
 ```
 
-Open `http://localhost:3000`. The first run applies the entries collection migration. Create the first account in PocketBase's admin UI at `http://127.0.0.1:8090/_/`. Account creation is intentionally restricted to administrators until public registration is explicitly enabled.
+Sign in at `http://localhost:3000` with `demo@example.com` / `password1234`.
+The demo has approximately two months of sample entries. Seeding again leaves
+the demo account unchanged. To delete and recreate the demo account **and all
+its entries**, run `pnpm seed:reset`; other accounts are untouched. If the demo
+email belongs to a different account, seeding stops without changing it.
+These credentials are public and are only for local testing. The seed command
+is compiled only into development builds; never use demo credentials in production.
 
-Build the static frontend and backend:
+Public account creation is restricted to administrators until explicitly enabled.
+Other commands from the repository root:
 
 ```sh
-cd frontend && npm ci && npm run typecheck && npm run generate
-cd ../backend && go test ./... && go build -o daisy .
+pnpm dev:frontend    # Nuxt only
+pnpm dev:backend     # PocketBase only
+pnpm typecheck       # frontend type check
+pnpm test            # backend tests
+pnpm build           # generate frontend and build backend/daisy
 ```
 
 PocketBase writes its database and uploaded files to `backend/pb_data` when run from the backend directory. Back up this directory; it is intentionally excluded from Git. The legacy SQLite database is not imported or modified.
@@ -45,7 +57,7 @@ PocketBase writes its database and uploaded files to `backend/pb_data` when run 
 ./deploy.sh deployment@your-vm
 ```
 
-The SSH user needs passwordless `sudo`, and the server needs `ssh`, `rsync`, and systemd. The default service user is `daisy`, install directory `/srv/daisy`, architecture `amd64`, and PocketBase listen address `0.0.0.0:8090`. Override `SSH_PORT`, `REMOTE_DIR`, `SERVICE_NAME`, `RUN_USER`, or `GOARCH` as needed. `SKIP_BUILD=1` deploys an already-built `backend/daisy`.
+The local machine needs Go, Node, and pnpm. The SSH user needs passwordless `sudo`, and the server needs `ssh`, `rsync`, and systemd. The default service user is `daisy`, install directory `/srv/daisy`, architecture `amd64`, and PocketBase listen address `0.0.0.0:8090`. Override `SSH_PORT`, `REMOTE_DIR`, `SERVICE_NAME`, `RUN_USER`, or `GOARCH` as needed. `SKIP_BUILD=1` deploys an already-built `backend/daisy`.
 
 Configure the VM's reverse proxy to terminate HTTPS and forward to port 8090. Restrict direct public access to PocketBase port 8090. On first deployment, visit `/_/` over the secured domain to create the PocketBase superuser, then create user accounts there. Public account registration is disabled by default.
 

@@ -1,0 +1,20 @@
+{
+  "name": "daisy-workspace",
+  "private": true,
+  "packageManager": "pnpm@10.18.2",
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend \"pnpm dev:backend\" \"pnpm dev:frontend\"",
+    "dev:backend": "cd backend && go run -tags dev . serve --http=127.0.0.1:8090 --dev=false",
+    "dev:frontend": "pnpm --filter daisy-frontend dev",
+    "seed": "cd backend && go run -tags dev . seed --dev=false",
+    "seed:reset": "cd backend && go run -tags dev . seed --reset --dev=false",
+    "build:frontend": "pnpm --filter daisy-frontend generate",
+    "build:backend": "cd backend && go build -trimpath -ldflags=\"-s -w\" -o daisy .",
+    "build": "pnpm build:frontend && pnpm build:backend",
+    "typecheck": "pnpm --filter daisy-frontend typecheck",
+    "test": "cd backend && go test -tags dev ./..."
+  },
+  "devDependencies": {
+    "concurrently": "9.2.1"
+  }
+}

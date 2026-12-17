@@ -6,5 +6,6 @@
 **/.output
 **/dist
 backend/pb_data
+backend/daisy
 storage
 *.log
