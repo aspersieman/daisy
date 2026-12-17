@@ -1,90 +1,56 @@
-# Dev
+# Daisy
 
-Install go
-Install air
-Get .env: cp .env.local .env
-make dev
+Daisy is a private daily wellness journal built with PocketBase and Nuxt/Vue. It stores a daily 1–10 self-reported rating, searchable/reportable tags, and optional notes. Tags are stored as a JSON string array and can capture food, medication, exercise, or any other activity. The progress view graphs ratings and shows common tags for a selectable date range; the calendar presents daily summaries.
 
-# Building and running your application
+## Stack
 
-When you're ready, start your application by running:
-`docker compose up --build`.
+- PocketBase 0.30.4, embedded in a Go backend with versioned collection migrations.
+- Nuxt 4 / Vue 3 static frontend, served by the PocketBase binary.
+- PocketBase email/password authentication and per-account record rules.
+- PWA manifest and service worker. Authenticated journal data is deliberately not cached.
 
-Your application will be available at http://localhost:8069.
+## Local development
 
-# Deploying your application to the cloud
+Requirements: Go 1.24+, Node 20+, and npm.
 
-First, build your image, e.g.: `docker build -t ghcr.io/aspersieman/daisy:latest .`.
-If your cloud uses a different CPU architecture than your development
-machine (e.g., you are on a Mac M1 and your cloud provider is amd64),
-you'll want to build the image for that platform, e.g.:
-`docker build --platform=linux/amd64 -t ghcr.io/aspersieman/daisy:latest .`.
+```sh
+cd frontend
+npm ci
+npm run dev
+```
 
-Then, push it to your registry, e.g. `docker push ghcr.io/aspersieman/daisy:latest`.
+In another terminal:
 
-Consult Docker's [getting started](https://docs.docker.com/go/get-started-sharing/)
-docs for more detail on building and pushing.
+```sh
+cd backend
+go run -tags dev . serve --http=127.0.0.1:8090
+```
 
-# References
-* [Docker's Go guide](https://docs.docker.com/language/golang/)
+Open `http://localhost:3000`. The first run applies the entries collection migration. Create the first account in PocketBase's admin UI at `http://127.0.0.1:8090/_/`. Account creation is intentionally restricted to administrators until public registration is explicitly enabled.
 
-# Swarm
+Build the static frontend and backend:
 
-## Server
+```sh
+cd frontend && npm ci && npm run typecheck && npm run generate
+cd ../backend && go test ./... && go build -o daisy .
+```
 
-- Remove extant dockers: `for pkg in docker.io docker-doc docker-compose podman-docker containerd runc; do sudo apt-get remove $pkg; done`
-- Add docker repos: ```sudo apt-get update
-sudo apt-get install ca-certificates curl
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
+PocketBase writes its database and uploaded files to `backend/pb_data` when run from the backend directory. Back up this directory; it is intentionally excluded from Git. The legacy SQLite database is not imported or modified.
 
-# Add the repository to Apt sources:
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian \
-  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo apt-get update```
-- Install docker: `sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin`
-- Add relevant user to docker group: `sudo usermod -aG docker $USER`
-- Init a docker swarm: `docker swarm init`
+## Deploy to a cloud VM
 
-- Setup application's configuration storage:
-    - `mkdir -p /home/deployment/config/daisy/`
-    - Client: `scp ~/.docker/config.json deployment@vu-za-app-1:/home/deployment/config/`
-    - Client: `scp .env deployment@vu-za-app-1:/home/deployment/config/daisy/`
+`deploy.sh` follows Widget's SSH + systemd deployment model. It builds the frontend and Linux backend locally, uploads the binary over SSH, and restarts a systemd service. The server's existing `pb_data` is preserved across deployments.
 
-## Client
-- Create docker context for new swarm: `docker context create vu-za-app-1 --docker "host=ssh://deployment@139.84.239.128"`
-NOTE: Ensure you've ssh access to the host and have ssh'd in before
-- Use new context `docker context use vu-za-app-1`
-- Deploy to new swarm: `docker stack deploy -c compose.prod.yaml daisy`
-- Normal compose actions apply: `docker compose -f compose.prod.yaml up -d`, `docker compose -f compose.prod.yaml stop`
-- Use back to default context `docker context use default`
-- Remove a swarm: `docker service scale daisy_daisy=0 && docker service rm daisy_daisy"
+```sh
+./deploy.sh deployment@your-vm
+```
 
-## Github actions
+The SSH user needs passwordless `sudo`, and the server needs `ssh`, `rsync`, and systemd. The default service user is `daisy`, install directory `/srv/daisy`, architecture `amd64`, and PocketBase listen address `0.0.0.0:8090`. Override `SSH_PORT`, `REMOTE_DIR`, `SERVICE_NAME`, `RUN_USER`, or `GOARCH` as needed. `SKIP_BUILD=1` deploys an already-built `backend/daisy`.
 
-- (Create a personal access token)[https://docs.github.com/en/enterprise-server@2.22/authentication/keeping-your-account-and-data-secure/creating-a-personal-access-token]
+Configure the VM's reverse proxy to terminate HTTPS and forward to port 8090. Restrict direct public access to PocketBase port 8090. On first deployment, visit `/_/` over the secured domain to create the PocketBase superuser, then create user accounts there. Public account registration is disabled by default.
 
-## ufw
+## Data and privacy
 
-- Deny all inbound requests: `sudo ufw default deny incoming`
-- Allow all outgoing requests `sudo ufw default allow outgoing`
-- Allow connections to OpenSSH `sudo ufw allow OpenSSH`
-- Allow HTTP connections (port 80): `sudo ufw allow 80`
- - Enable ufw `sudo ufw enable`
+The `entries` collection stores the owner relation, ISO calendar day, integer rating, notes, and a JSON array of tags. A unique owner/day index enforces one entry per day. PocketBase list, view, update, and delete rules scope every journal record to its authenticated owner. No health data is sent to third-party services. The service worker does not cache requests or responses.
 
-## Docker manual
-
- - Create github personal access token (classic): https://github.com/settings/tokens
- - Login to registry: `docker login --username aspersieman@gmail.com --password <my password> ghcr.io`
- - Build, tag container `docker build -t daisy . -t ghcr.io/aspersieman/daisy:latest`
- - Push to registry: `docker push ghcr.io/aspersieman/daisy:latest`
-
-## Install
- - fail2ban
- - rkhunter
-
-# References
- - https://www.design.com/maker/logo
+This journal is for personal tracking and is not a medical device or a substitute for professional medical advice.

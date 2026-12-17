@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+**/node_modules
+**/.nuxt
+**/.output
+**/dist
+backend/pb_data
+storage
+*.log

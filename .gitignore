@@ -35,6 +35,15 @@ vendor/
 
 # Module cache
 go.sum
+!backend/go.sum
 
 *.db
 .env
+
+node_modules/
+.nuxt/
+.output/
+backend/pb_data/
+backend/ui/dist/
+backend/daisy
+frontend/dist
