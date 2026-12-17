@@ -1,0 +1,21 @@
+{
+  "name": "daisy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "nuxt": "4.2.1",
+    "pocketbase": "0.26.2",
+    "vue": "3.5.24",
+    "vue-router": "4.6.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "5.9.3",
+    "vue-tsc": "3.1.3"
+  }
+}

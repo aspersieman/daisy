@@ -9,8 +9,7 @@ services:
       - "traefik.http.routers.daisy.tls.certresolver=myresolver"
       - "com.centurylinklabs.watchtower.enable=true"
     volumes:
-      - /home/deployment/config/daisy/.env:/srv/.env
-      - /home/deployment/storage/daisy/:/srv/storage
+      - /home/deployment/storage/daisy/pb_data:/data/pb_data
     deploy:
       mode: replicated
       replicas: 1
