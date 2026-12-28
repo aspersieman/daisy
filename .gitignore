@@ -26,15 +26,17 @@ Thumbs.db
 # Dependency directories
 vendor/
 
-# Air config and artifacts
-.air/
-
 # Go test/cache files
 *.test
 *.prof
 
-# Module cache
-go.sum
-
 *.db
 .env
+
+node_modules/
+.nuxt/
+.output/
+backend/pb_data/
+backend/ui/dist/
+backend/daisy
+frontend/dist

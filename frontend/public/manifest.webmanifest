@@ -1,0 +1,13 @@
+{
+  "name": "Daisy Wellness Journal",
+  "short_name": "Daisy",
+  "description": "A private daily wellness journal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5f8f2",
+  "theme_color": "#426b58",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
